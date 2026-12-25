@@ -1,14 +1,13 @@
 
-
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# Build paths inside the project
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Reads backend/.env on your computer. On a server, set real environment variables.
+# Reads backend/.env on your computer
 load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("SECRET_KEY")
@@ -18,22 +17,20 @@ def env_list(name, default):
     return [v.strip() for v in os.getenv(name, default).split(",") if v.strip()]
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
-
-
-
-
 DEBUG = os.getenv("DEBUG", "False") == "True"
 
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost")
+# Allowed domains
+ALLOWED_HOSTS = [
+    "127.0.0.1",
+    "localhost",
+    "cineama-sangama.onrender.com",
+]
 
-# Django serves uploaded posters and videos itself. Fine for a small demo project.
+# Serve uploaded media
 SERVE_MEDIA = os.getenv("SERVE_MEDIA", "True") == "True"
 
 
 # Application definition
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -45,8 +42,6 @@ INSTALLED_APPS = [
     'rest_framework',
     "corsheaders",
     'User',
-   
-
 ]
 
 MIDDLEWARE = [
@@ -59,8 +54,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    
-    
 ]
 
 ROOT_URLCONF = 'Movie.urls'
@@ -83,6 +76,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'Movie.wsgi.application'
 
+
 # Database
 DATABASES = {
     "default": {
@@ -93,15 +87,13 @@ DATABASES = {
         "HOST": os.getenv("DB_HOST"),
         "PORT": os.getenv("DB_PORT", "5432"),
         "OPTIONS": {
-            # Use DB_SSLMODE=disable for a local PostgreSQL without SSL
             "sslmode": os.getenv("DB_SSLMODE", "require"),
         },
     }
 }
 
-# Password validation
-# https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
 
+# Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -119,42 +111,50 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/5.0/topics/i18n/
-
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.0/howto/static-files/
-
+# Static files
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+
 # Default primary key field type
-# https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Only these frontend addresses may call the API
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
 
-AUTH_USER_MODEL = 'User.User'
+# CORS: Allow frontend to call backend
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "https://dazzling-truffle-15c153.netlify.app",
+]
+
+# CSRF trusted origins
+CSRF_TRUSTED_ORIGINS = [
+    "https://cineama-sangama.onrender.com",
+    "https://dazzling-truffle-15c153.netlify.app",
+]
+
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+
+# REST Framework
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
 }
 
-# Large video uploads are written to a temporary file, not kept in memory
+
+# Large video uploads
 FILE_UPLOAD_HANDLERS = [
     'django.core.files.uploadhandler.TemporaryFileUploadHandler',
 ]
+
+
+AUTH_USER_MODEL = 'User.User'
