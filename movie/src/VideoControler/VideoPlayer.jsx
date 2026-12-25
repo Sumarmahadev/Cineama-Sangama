@@ -31,13 +31,18 @@ export default function VideoPlayer({ src, poster, title }) {
     setShowControls(true);
     clearTimeout(hideTimer.current);
     hideTimer.current = setTimeout(() => {
-      if (playing) setShowControls(false);
+      if (videoRef.current && !videoRef.current.paused) setShowControls(false);
     }, 3000);
-  }, [playing]);
+  }, []);
 
   useEffect(() => {
     return () => clearTimeout(hideTimer.current);
   }, []);
+
+  // Keep the real video volume in step with the slider and arrow keys
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.volume = volume;
+  }, [volume]);
 
   // ── Video event handlers ──
   const handleTimeUpdate = () => {
@@ -61,8 +66,8 @@ export default function VideoPlayer({ src, poster, title }) {
   const togglePlay = () => {
     const v = videoRef.current;
     if (!v) return;
-    if (playing) { v.pause(); setPlaying(false); }
-    else         { v.play();  setPlaying(true);  }
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
     resetHideTimer();
   };
 
@@ -75,7 +80,7 @@ export default function VideoPlayer({ src, poster, title }) {
 
   const handleVolume = (e) => {
     const val = parseFloat(e.target.value);
-    if (videoRef.current) videoRef.current.volume = val;
+    if (videoRef.current) videoRef.current.muted = val === 0;
     setVolume(val);
     setMuted(val === 0);
   };
@@ -117,7 +122,7 @@ export default function VideoPlayer({ src, poster, title }) {
   // ── Keyboard shortcuts ──
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.tagName === "INPUT") return;
+      if (["INPUT", "BUTTON"].includes(e.target.tagName)) return;
       if (e.code === "Space")       { e.preventDefault(); togglePlay(); }
       if (e.code === "ArrowRight")  { skip(10); }
       if (e.code === "ArrowLeft")   { skip(-10); }
@@ -128,7 +133,7 @@ export default function VideoPlayer({ src, poster, title }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playing, muted]);
+  });
 
   // Progress bar values
   const progressPct = duration ? (currentTime / duration) * 100 : 0;
@@ -148,6 +153,8 @@ export default function VideoPlayer({ src, poster, title }) {
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
         onEnded={handleEnded}
+        onPlay={() => { setPlaying(true); resetHideTimer(); }}
+        onPause={() => { setPlaying(false); setShowControls(true); }}
         preload="metadata"
       />
 
@@ -213,7 +220,7 @@ export default function VideoPlayer({ src, poster, title }) {
             {/* Forward 10s */}
             <button
               type="button"
-              onClick={() => skip(30)}
+              onClick={() => skip(10)}
               className="w-9 h-9 flex items-center justify-center rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition text-sm"
               title="Forward 10s"
             >

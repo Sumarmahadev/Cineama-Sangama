@@ -40,24 +40,6 @@ export function useDragScroll() {
       el.scrollLeft = scrollLeft - walk
     }
 
-    // --- Touch events (mobile support) ---
-    const onTouchStart = (e) => {
-      isDown = true
-      startX = e.touches[0].pageX - el.offsetLeft
-      scrollLeft = el.scrollLeft
-    }
-
-    const onTouchEnd = () => {
-      isDown = false
-    }
-
-    const onTouchMove = (e) => {
-      if (!isDown) return
-      const x = e.touches[0].pageX - el.offsetLeft
-      const walk = (x - startX) * 1.5
-      el.scrollLeft = scrollLeft - walk
-    }
-
     // --- Prevent text selection while dragging ---
     const preventSelect = (e) => {
       if (isDown) e.preventDefault()
@@ -68,9 +50,6 @@ export function useDragScroll() {
     el.addEventListener("mouseup", onMouseUp)
     el.addEventListener("mousemove", onMouseMove)
 
-    el.addEventListener("touchstart", onTouchStart)
-    el.addEventListener("touchend", onTouchEnd)
-    el.addEventListener("touchmove", onTouchMove)
 
     el.addEventListener("selectstart", preventSelect)
 
@@ -80,9 +59,6 @@ export function useDragScroll() {
       el.removeEventListener("mouseup", onMouseUp)
       el.removeEventListener("mousemove", onMouseMove)
 
-      el.removeEventListener("touchstart", onTouchStart)
-      el.removeEventListener("touchend", onTouchEnd)
-      el.removeEventListener("touchmove", onTouchMove)
 
       el.removeEventListener("selectstart", preventSelect)
     }

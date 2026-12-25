@@ -65,12 +65,6 @@ export function Login() {
     try {
       await login(data);
 
-      // Save logged-in user email
-      localStorage.setItem(
-        "userEmail",
-        data.email
-      );
-
       toast.success("Welcome back!");
 
       navigate("/home");

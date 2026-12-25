@@ -1,46 +1,19 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-const API_BASE = "http://127.0.0.1:8000";
-
-// --- Helpers ---
-function getImageUrl(path) {
-  return `${API_BASE}${path}`;
-}
-
-function getFavorites() {
-  try {
-    return JSON.parse(localStorage.getItem("favorites")) || [];
-  } catch {
-    return [];
-  }
-}
-
-function saveFavorites(favs) {
-  localStorage.setItem("favorites", JSON.stringify(favs));
-}
+import { mediaUrl } from "../config";
+import { isFavorite, toggleFavorite } from "../utils/favorites";
 
 // --- Component ---
 function MovieCard({ movie }) {
   const navigate = useNavigate();
   const [isHovered, setIsHovered] = useState(false);
   const [isFavorited, setIsFavorited] = useState(
-    () => getFavorites().some((m) => m.id === movie.id)
+    () => isFavorite(movie.id)
   );
 
   const handleFavorite = (e) => {
     e.stopPropagation(); // prevent card click while toggling
-    const favs = getFavorites();
-
-    if (isFavorited) {
-      // Remove from favorites
-      saveFavorites(favs.filter((m) => m.id !== movie.id));
-    } else {
-      // Add to favorites
-      saveFavorites([...favs, movie]);
-    }
-
-    setIsFavorited((prev) => !prev);
+    setIsFavorited(toggleFavorite(movie));
   };
 
   const handlePlay = (e) => {
@@ -67,7 +40,7 @@ function MovieCard({ movie }) {
       >
         {/* Poster */}
         <img
-          src={getImageUrl(movie.image)}
+          src={mediaUrl(movie.image)}
           alt={movie.title}
           className="w-full h-60 object-cover block"
           loading="lazy"
@@ -104,10 +77,10 @@ function MovieCard({ movie }) {
         `}
       >
         {/* Video preview */}
-        {movie.video ? (
+        {isHovered && movie.video ? (
           <video
-            src={getImageUrl(movie.video)}
-            poster={getImageUrl(movie.image)}
+            src={mediaUrl(movie.video)}
+            poster={mediaUrl(movie.image)}
             autoPlay
             muted
             loop

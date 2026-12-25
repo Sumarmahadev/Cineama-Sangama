@@ -1,20 +1,13 @@
-import { useState, useEffect } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
 import logo from "../assets/cinemasangama-logo.png"
+import { useAuth } from "../Context/AuthContext"
 
 function Navbar() {
   const navigate = useNavigate()
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-
-  useEffect(() => {
-    const token = localStorage.getItem("access_token")
-    setIsLoggedIn(!!token)
-  }, [])
+  const { isLoggedIn, logout } = useAuth()
 
   const handleLogout = () => {
-    localStorage.removeItem("access_token")
-    localStorage.removeItem("refresh_token")
-    setIsLoggedIn(false)
+    logout()
     navigate("/login")
   }
 

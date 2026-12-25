@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from "react";
 
-const API = "http://127.0.0.1:8000";
+import { API_BASE as API } from "../config";
 const AuthContext = createContext(null);
 
 // ── Helper: read stored user safely ──
@@ -127,6 +127,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");

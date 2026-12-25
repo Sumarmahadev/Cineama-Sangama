@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-const API_BASE = "http://127.0.0.1:8000";
+import { mediaUrl } from "../config";
+import { getFavorites, saveFavorites } from "../utils/favorites";
 
 // --- Empty state ---
 function EmptyFavorites() {
@@ -40,7 +41,7 @@ function FavoriteCard({ movie, onRemove }) {
     >
       {/* Poster */}
       <img
-        src={`${API_BASE}${movie.image}`}
+        src={mediaUrl(movie.image)}
         alt={movie.title}
         className="w-full h-56 object-cover block"
         loading="lazy"
@@ -80,27 +81,17 @@ function FavoriteCard({ movie, onRemove }) {
 
 // --- Main component ---
 function Favorites() {
-  const [favorites, setFavorites] = useState([]);
-
-  // Read from localStorage once on mount
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem("favorites") || "[]");
-      setFavorites(stored);
-    } catch {
-      setFavorites([]);
-    }
-  }, []);
+  const [favorites, setFavorites] = useState(getFavorites);
 
   const handleRemove = (id) => {
     const updated = favorites.filter((m) => m.id !== id);
     setFavorites(updated);
-    localStorage.setItem("favorites", JSON.stringify(updated));
+    saveFavorites(updated);
   };
 
   const handleClearAll = () => {
     setFavorites([]);
-    localStorage.removeItem("favorites");
+    saveFavorites([]);
   };
 
   // ── Empty state ──

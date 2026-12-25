@@ -1,14 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import VideoPlayer from "../VideoControler/VideoPlayer";
-
-const API_BASE = "http://127.0.0.1:8000";
-
-function getUrl(path) {
-  if (!path) return null;
-  if (path.startsWith("http")) return path;
-  return `${API_BASE}${path}`;
-}
+import { API_BASE, mediaUrl } from "../config";
+import { isFavorite, toggleFavorite } from "../utils/favorites";
 
 function Tag({ children, variant = "default" }) {
   const styles = {
@@ -63,71 +57,35 @@ export default function MovieDetails() {
   const [error, setError] = useState(false);
   const [favorited, setFavorited] = useState(false);
 
-  const fetchMovie = async () => {
-    setLoading(true);
-    setError(false);
-
-    try {
-      const res = await fetch(`${API_BASE}/api/movies/${id}/`);
-
-      if (!res.ok) {
-        throw new Error("Failed to fetch");
-      }
-
-      const data = await res.json();
-
-      setMovie(data);
-
-      const email =
-        localStorage.getItem("userEmail") || "guest";
-
-      const favs = JSON.parse(
-        localStorage.getItem(`favorites_${email}`) || "[]"
-      );
-
-      setFavorited(
-        favs.some((m) => m.id === data.id)
-      );
-    } catch (err) {
-      console.error(err);
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    fetchMovie();
-  }, [id]);
+    let active = true;
+    fetch(`${API_BASE}/api/movies/${id}/`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch");
+        return res.json();
+      })
+      .then((data) => {
+        if (!active) return;
+        setMovie(data);
+        setFavorited(isFavorite(data.id));
+      })
+      .catch(() => active && setError(true))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [id, attempt]);
+
+  const retry = () => {
+    setLoading(true);
+    setError(false);
+    setAttempt((n) => n + 1);
+  };
 
   const handleFavorite = () => {
-    if (!movie) return;
-
-    const email =
-      localStorage.getItem("userEmail") || "guest";
-
-    const key = `favorites_${email}`;
-
-    const favs = JSON.parse(
-      localStorage.getItem(key) || "[]"
-    );
-
-    let updated = [];
-
-    if (favorited) {
-      updated = favs.filter(
-        (m) => m.id !== movie.id
-      );
-    } else {
-      updated = [...favs, movie];
-    }
-
-    localStorage.setItem(
-      key,
-      JSON.stringify(updated)
-    );
-
-    setFavorited(!favorited);
+    if (movie) setFavorited(toggleFavorite(movie));
   };
 
   if (loading) {
@@ -147,7 +105,7 @@ export default function MovieDetails() {
 
         <div className="flex gap-3">
           <button
-            onClick={fetchMovie}
+            onClick={retry}
             className="px-5 py-2 rounded-xl text-sm border border-white/10 text-white/50 hover:text-white transition"
           >
             Retry
@@ -178,8 +136,8 @@ export default function MovieDetails() {
 
         {movie.video ? (
           <VideoPlayer
-            src={getUrl(movie.video)}
-            poster={getUrl(movie.image)}
+            src={mediaUrl(movie.video)}
+            poster={mediaUrl(movie.image)}
             title={movie.title}
           />
         ) : (

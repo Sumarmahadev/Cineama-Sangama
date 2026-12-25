@@ -1,6 +1,6 @@
 
 import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -84,6 +84,7 @@ export function Register() {
   } = useAuth()
 
   const navigate = useNavigate()
+  const { state } = useLocation()
 
   const [loading, setLoading] = useState(false)
 
@@ -93,6 +94,7 @@ export function Register() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
+    defaultValues: { email: state?.email || "" },
   })
 
   const onSubmit = async (data) => {
@@ -352,4 +354,3 @@ export function Register() {
     </div>
   )
 }
-

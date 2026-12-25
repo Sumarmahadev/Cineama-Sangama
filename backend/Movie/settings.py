@@ -1,13 +1,21 @@
 
 
-from pathlib import Path
-import os 
 import os
+from pathlib import Path
 
-SECRET_KEY = os.getenv("SECRET_KEY")
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Reads backend/.env on your computer. On a server, set real environment variables.
+load_dotenv(BASE_DIR / ".env")
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+
+
+def env_list(name, default):
+    return [v.strip() for v in os.getenv(name, default).split(",") if v.strip()]
 
 
 # Quick-start development settings - unsuitable for production
@@ -16,11 +24,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False") == "True"
 
-#ALLOWED_HOSTS = []
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost")
 
+# Django serves uploaded posters and videos itself. Fine for a small demo project.
+SERVE_MEDIA = os.getenv("SERVE_MEDIA", "True") == "True"
 
 
 # Application definition
@@ -74,54 +83,18 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'Movie.wsgi.application'
 
-'''
 # Database
-# https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'movie_db',
-        'USER': 'root',
-        'PASSWORD': '########',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
-}
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'Kumar',
-        'USER': 'Kumar',
-        'PASSWORD': 'your_secure_password',  # The password you created in the previous step
-        'HOST': '127.0.0.1',
-        'PORT': '5432',
-    }
-}
-
-import os
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': os.getenv('DB_PORT', '5432'),
-    }
-}
-'''
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("DB_NAME"),
-        "USER": os.environ.get("DB_USER"),
-        "PASSWORD": os.environ.get("DB_PASSWORD"),
-        "HOST": os.environ.get("DB_HOST"),
-        "PORT": os.environ.get("DB_PORT"),
+        "NAME": os.getenv("DB_NAME"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST"),
+        "PORT": os.getenv("DB_PORT", "5432"),
         "OPTIONS": {
-            "sslmode": "require",
+            # Use DB_SSLMODE=disable for a local PostgreSQL without SSL
+            "sslmode": os.getenv("DB_SSLMODE", "require"),
         },
     }
 }
@@ -161,54 +134,19 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
-
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Only these frontend addresses may call the API
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
 
-CORS_ALLOW_ALL_ORIGINS = True
+AUTH_USER_MODEL = 'User.User'
 
-
-
-
-AUTH_USER_MODEL = 'User.User'  
-"""
-CLOUDINARY_STORAGE = {
-    'CLOUD_NAME': 'dmn4gg6mm',
-    'API_KEY': '155688638244366',
-    'API_SECRET': 'tAsrmJUB7MIqJ_jA1Z7YlM_NKCE'
-}
-
-import cloudinary
-
-cloudinary.config(
-    cloud_name=CLOUDINARY_STORAGE["CLOUD_NAME"],
-    api_key=CLOUDINARY_STORAGE["API_KEY"],
-    api_secret=CLOUDINARY_STORAGE["API_SECRET"],
-)
-
-
-STORAGES = {
-    "default": {
-        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
-    },
-    "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
-    },
-}
-"""
-MEDIA_URL  = '/media/'
+MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-
-
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-]
-
-
-
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
@@ -216,9 +154,7 @@ REST_FRAMEWORK = {
     ),
 }
 
-
-DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024 * 1024   # 5GB
-FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024 * 1024   # 5GB
+# Large video uploads are written to a temporary file, not kept in memory
 FILE_UPLOAD_HANDLERS = [
     'django.core.files.uploadhandler.TemporaryFileUploadHandler',
 ]

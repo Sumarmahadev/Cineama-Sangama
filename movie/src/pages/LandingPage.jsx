@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { API_BASE, mediaUrl } from "../config";
 
 import collage from "../assets/collage-7.jpg";
 import logo from "../assets/cinemasangama-logo.png";
@@ -48,10 +49,13 @@ function LandingPage() {
 
   // Fetch movies from backend
   useEffect(() => {
-    fetch("http://localhost:5000/movies")
-      .then((res) => res.json())
+    fetch(`${API_BASE}/api/movies/`)
+      .then((res) => {
+        if (!res.ok) throw new Error(res.status);
+        return res.json();
+      })
       .then((data) => {
-        setMovies(data);
+        setMovies(data.slice(0, 10));
         setLoading(false);
       })
       .catch((err) => {
@@ -59,12 +63,6 @@ function LandingPage() {
         setLoading(false);
       });
   }, []);
-
-  const handleGetStarted = () => {
-    if (!email) return;
-
-    console.log("Email submitted:", email);
-  };
 
   return (
     <div className="bg-[#080808] text-white min-h-screen font-sans">
@@ -88,7 +86,7 @@ function LandingPage() {
           to="/login"
           className="border border-red-500 text-red-500 px-5 py-2 rounded-lg text-sm font-medium hover:bg-red-500 hover:text-white transition duration-200"
         >
-          Sigin
+          Sign in
         </Link>
       </nav>
 
@@ -142,7 +140,7 @@ function LandingPage() {
 
             <Link
               to="/register"
-              onClick={handleGetStarted}
+              state={{ email }}
               className="bg-red-600 hover:bg-red-700 active:scale-[.98] text-white font-semibold text-sm px-7 py-3 rounded-lg transition duration-200"
             >
               Get Started
@@ -183,7 +181,7 @@ function LandingPage() {
                 <div
                   className="h-36 bg-cover bg-center flex items-end p-3"
                   style={{
-                    backgroundImage: `url(${movie.poster})`,
+                    backgroundImage: `url("${mediaUrl(movie.image)}")`,
                   }}
                 >
                   <span className="text-xs text-white/70 font-medium">
@@ -198,12 +196,12 @@ function LandingPage() {
                     {movie.title}
                   </p>
 
-                  <button
-                    type="button"
+                  <Link
+                    to={`/movies/${movie.id}`}
                     className="text-xs text-red-400 hover:text-red-300 font-medium transition"
                   >
                     Watch Now →
-                  </button>
+                  </Link>
 
                 </div>
 
@@ -270,4 +268,3 @@ function LandingPage() {
 }
 
 export default LandingPage;
-

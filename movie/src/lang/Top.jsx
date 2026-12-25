@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { mediaUrl } from "../config";
 
 const LANGUAGES = ["Kannada", "Hindi", "English", "Telugu"];
 
@@ -25,16 +26,17 @@ export default function Top({ movie }) {
   return (
     <section className="relative w-full h-screen min-h-[600px] overflow-hidden bg-[#090909]">
       <video
+        key={movie.id}
         ref={videoRef}
         autoPlay
         loop
-        muted
+        muted={muted}
         playsInline
         preload="auto"
         className="absolute inset-0 w-full h-full object-cover"
       >
         <source
-          src={`http://127.0.0.1:8000${movie.trailer}`}
+          src={mediaUrl(movie.trailer)}
           type="video/mp4"
         />
       </video>

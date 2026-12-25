@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 
-import Kannada from "../lang/Kannada";
-import Hindi from "../lang/Hindi";
-import English from "../lang/English";
+import MovieRow from "../components/MovieRow";
 import Top from "../lang/Top";
-import Today from "../lang/Today";
+import { API_BASE } from "../config";
 
-const API_URL = "http://127.0.0.1:8000/api/movies/";
+const API_URL = `${API_BASE}/api/movies/`;
+
+const ROWS = [
+  { key: "kannada", title: "Kannada Movies", badge: "ಕನ್ನಡ", link: "/kannada", badgeClass: "bg-amber-900/60 text-amber-300 border-amber-700/30" },
+  { key: "hindi", title: "Hindi Movies", badge: "हिंदी", link: "/hindi", badgeClass: "bg-blue-900/40 text-blue-300 border-blue-700/25" },
+  { key: "english", title: "English Movies", badge: "EN", link: "/english", badgeClass: "bg-emerald-900/40 text-emerald-300 border-emerald-700/25" },
+];
 
 function groupByLanguage(movies) {
   return {
@@ -64,58 +68,55 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchMovies = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch(API_URL);
-
-      if (!res.ok) {
-        throw new Error(`Server error: ${res.status}`);
-      }
-
-      const data = await res.json();
-
-      setMovies(data);
-    } catch (err) {
-      setError(err.message || "Failed to load movies.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [attempt, setAttempt] = useState(0);
+  const [topIndex] = useState(() => Math.random());
 
   useEffect(() => {
-    fetchMovies();
-  }, []);
+    let active = true;
+    fetch(API_URL)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Server error: ${res.status}`);
+        return res.json();
+      })
+      .then((data) => active && setMovies(data))
+      .catch((err) => active && setError(err.message || "Failed to load movies."))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
 
-  const { kannada, hindi, english } = groupByLanguage(movies);
+  const retry = () => {
+    setLoading(true);
+    setError(null);
+    setAttempt((n) => n + 1);
+  };
 
-  // Movies that have trailers
-  const trailerMovies = movies.filter(
-    (movie) => movie.trailer
-  );
+  const grouped = groupByLanguage(movies);
 
-  // Random trailer movie for hero section
-  const topMovie =
-    trailerMovies.length > 0
-      ? trailerMovies[
-          Math.floor(Math.random() * trailerMovies.length)
-        ]
-      : null;
+  // One random trailer, picked once per visit
+  const trailerMovies = movies.filter((movie) => movie.trailer);
+  const topMovie = trailerMovies[Math.floor(topIndex * trailerMovies.length)] || null;
 
   return (
     <div className="w-full min-h-screen bg-[#090909] overflow-x-hidden">
       <Top movie={topMovie} />
 
-      <Today data={movies} />
+      <MovieRow
+        title="Today Movies"
+        badge="New"
+        badgeClass="bg-red-900/40 text-red-300 border-red-700/25"
+        link="/today"
+        data={movies}
+        emptyText="No selections for today yet"
+      />
 
       <Divider />
 
       {error && (
         <ErrorBanner
           message={error}
-          onRetry={fetchMovies}
+          onRetry={retry}
         />
       )}
 
@@ -131,11 +132,12 @@ export default function Home() {
 
       {!loading && !error && (
         <>
-          <Kannada data={kannada} />
-          <Divider />
-          <Hindi data={hindi} />
-          <Divider />
-          <English data={english} />
+          {ROWS.map(({ key, ...row }) => (
+            <div key={key}>
+              <MovieRow {...row} data={grouped[key]} emptyText={`No ${row.title} available yet`} />
+              <Divider />
+            </div>
+          ))}
         </>
       )}
     </div>
