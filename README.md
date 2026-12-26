@@ -13,11 +13,11 @@ A full stack movie streaming web app built with React and Django REST Framework.
 
 | Landing page | Register |
 |---|---|
-| ![Landing page](docs/landing.png) | ![Register page](docs/register.png) |
+| ![Landing page](https://github.com/Sumarmahadev/Cineama-Sangama/blob/b533af426cc25beb90a346ca6ea70d470cdfb6d6/backend/images/Slanding.png) | ![Register page](https://github.com/Sumarmahadev/Cineama-Sangama/blob/b533af426cc25beb90a346ca6ea70d470cdfb6d6/backend/images/Sregister.png) |
 
 | Home | Video player |
 |---|---|
-| ![Home](docs/home.png) | ![Video player](docs/player.png) |
+| ![Home](https://github.com/Sumarmahadev/Cineama-Sangama/blob/b533af426cc25beb90a346ca6ea70d470cdfb6d6/backend/images/Home%20page%20.png) | ![Video player](https://github.com/Sumarmahadev/Cineama-Sangama/blob/b533af426cc25beb90a346ca6ea70d470cdfb6d6/backend/images/Svideo.png) |
 
 ## Features
 
