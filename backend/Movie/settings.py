@@ -129,13 +129,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # CORS: Allow frontend to call backend
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
-    "https://dazzling-truffle-15c153.netlify.app",
+    "https://cinemasangama.netlify.app",
 ]
 
-# CSRF trusted origins
 CSRF_TRUSTED_ORIGINS = [
     "https://cineama-sangama.onrender.com",
-    "https://dazzling-truffle-15c153.netlify.app",
+    "https://cinemasangama.netlify.app",
 ]
 
 
