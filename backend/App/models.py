@@ -1,9 +1,14 @@
-
-    
-
+from django.conf import settings
+from django.core.files.storage import default_storage
 from django.db import models
 
 
+def video_storage():
+    # Cloudinary needs a separate storage type for videos
+    if settings.USE_CLOUDINARY:
+        from cloudinary_storage.storage import VideoMediaCloudinaryStorage
+        return VideoMediaCloudinaryStorage()
+    return default_storage
 
 
 class Movie(models.Model):
@@ -14,6 +19,7 @@ class Movie(models.Model):
 
     video = models.FileField(
         upload_to='videos/',
+        storage=video_storage,
         max_length=500,
         null=True,
         blank=True
@@ -21,6 +27,7 @@ class Movie(models.Model):
 
     trailer = models.FileField(
         upload_to='trailers/',
+        storage=video_storage,
         max_length=500,
         null=True,
         blank=True
@@ -35,12 +42,6 @@ class Movie(models.Model):
 
     def __str__(self):
         return self.title
-
-
-   
-#favo
-from django.db import models
-from django.conf import settings
 
 
 class Favorite(models.Model):

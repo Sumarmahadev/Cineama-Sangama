@@ -42,6 +42,9 @@ INSTALLED_APPS = [
     'rest_framework',
     "corsheaders",
     'User',
+   
+    'cloudinary_storage',
+    'cloudinary',
 ]
 
 MIDDLEWARE = [
@@ -157,3 +160,21 @@ FILE_UPLOAD_HANDLERS = [
 
 
 AUTH_USER_MODEL = 'User.User'
+
+
+
+# Uploads go to Cloudinary when its keys are set (on Render).
+# Without the keys, files are saved in the local media folder.
+USE_CLOUDINARY = bool(os.getenv("CLOUDINARY_CLOUD_NAME"))
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
+    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
+    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
+}
+
+if USE_CLOUDINARY:
+    STORAGES = {
+        "default": {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
